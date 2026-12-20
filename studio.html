@@ -78,35 +78,42 @@
     </footer>
 
     <script>
-        // ==========================================
-        // ADD YOUR STUDIO IMAGE FILES / URLS HERE
-        // ==========================================
-        const myStudioImages = [
+        const defaultStudioImages = [
             "port11.jpeg",
             "port12.jpeg",
             "port1000.jpeg",
             "port1001.jpeg",
             "port1002.jpeg",
-            "port1003.jpeg",
-            // You can easily add more by appending them like this:
-            // "your-studio-photo.jpeg",
+            "port1003.jpeg"
         ];
 
-        const grid = document.getElementById('studio-grid');
-
-        if (myStudioImages.length === 0) {
-            grid.innerHTML = `<p class="col-span-full text-center text-neutral-500 text-sm py-12">No studio photos added yet.</p>`;
-        } else {
-            myStudioImages.forEach(url => {
-                grid.innerHTML += `
-                    <div class="glass-card hover-gold-glow rounded-2xl overflow-hidden p-4 border border-white/10 group">
-                        <div class="w-full aspect-[4/5] bg-neutral-900 rounded-xl overflow-hidden relative">
-                            <img src="${url}" alt="Studio Atmosphere" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                        </div>
+        function renderStudio(images) {
+            const grid = document.getElementById('studio-grid');
+            if (!images || images.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-neutral-500 text-sm py-12">No studio photos added yet.</p>`;
+                return;
+            }
+            grid.innerHTML = images.map(url => `
+                <div class="glass-card hover-gold-glow rounded-2xl overflow-hidden p-4 border border-white/10 group">
+                    <div class="w-full aspect-[4/5] bg-neutral-900 rounded-xl overflow-hidden relative">
+                        <img src="${url}" alt="Studio Atmosphere" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                     </div>
-                `;
-            });
+                </div>
+            `).join('');
         }
+
+        async function loadStudioGallery() {
+            try {
+                const res = await fetch(`gallery-data.json?v=${Date.now()}`);
+                if (!res.ok) throw new Error('Failed to load gallery-data.json');
+                const data = await res.json();
+                renderStudio(Array.isArray(data.studio) ? data.studio : defaultStudioImages);
+            } catch (err) {
+                renderStudio(defaultStudioImages);
+            }
+        }
+
+        loadStudioGallery();
     </script>
 </body>
 </html>

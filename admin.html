@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seeni Tattooz | Gallery Admin Panel</title>
+    <title>Seeni Tattooz | Admin Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -22,134 +22,674 @@
     </script>
     <style>
         .glass-card {
-            background: rgba(23, 23, 23, 0.4);
+            background: rgba(23, 23, 23, 0.55);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
     </style>
 </head>
-<body class="bg-neutral-950 text-neutral-200 font-sans min-h-screen flex flex-col items-center justify-center p-4">
+<body class="bg-neutral-950 text-neutral-200 font-sans min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
 
-    <div id="login-box" class="w-full max-w-md glass-card p-8 rounded-2xl border border-white/10 shadow-2xl space-y-6">
-        <div class="text-center">
+    <!-- LOGIN SCREEN -->
+    <div id="login-box" class="w-full max-w-md glass-card p-8 rounded-2xl shadow-2xl space-y-6">
+        <div class="text-center space-y-2">
+            <img src="logo1.png" alt="Seeni Tattooz Logo" class="h-14 w-auto mx-auto object-contain">
             <h1 class="font-heading text-2xl font-bold text-white tracking-wider uppercase"><span class="text-amber-500">Seeni</span> Admin</h1>
-            <p class="text-xs text-neutral-400 mt-2 tracking-widest uppercase">Gallery Management Panel</p>
+            <p class="text-xs text-neutral-400 tracking-widest uppercase">Gallery Management Portal</p>
         </div>
-        <div class="space-y-4">
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
             <div>
-                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">Admin PIN</label>
-                <input type="password" id="pin-input" placeholder="Enter 4-digit PIN" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
-                <p id="login-error" class="text-rose-500 text-xs mt-2 hidden">Incorrect PIN. Try 1234.</p>
+                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1.5">Username</label>
+                <input type="text" id="username-input" autocomplete="username" placeholder="Enter username" required
+                    class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
             </div>
-            <button onclick="handleLogin()" class="w-full bg-amber-500 text-neutral-950 font-bold text-sm py-3.5 rounded-lg tracking-wider uppercase transition-all hover:bg-white hover:shadow-lg">Log In</button>
+            <div>
+                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1.5">Password</label>
+                <div class="relative">
+                    <input type="password" id="password-input" autocomplete="current-password" placeholder="Enter password" required
+                        class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 pr-11 text-sm text-white focus:outline-none focus:border-amber-500">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white text-sm">
+                        <i id="pwd-eye" class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                <p id="login-error" class="text-rose-400 text-xs mt-2 hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i> Invalid username or password.</p>
+            </div>
+            <button type="submit" class="w-full bg-amber-500 text-neutral-950 font-bold text-sm py-3.5 rounded-lg tracking-wider uppercase transition-all hover:bg-white hover:shadow-lg">
+                <i class="fa-solid fa-lock-open mr-2"></i> Log In
+            </button>
+        </form>
+
+        <div class="text-center pt-2 border-t border-white/5">
+            <a href="index.html" class="text-xs text-neutral-500 hover:text-amber-500 transition-colors uppercase tracking-wider">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Website
+            </a>
         </div>
     </div>
 
-    <div id="admin-dashboard" class="hidden w-full max-w-4xl glass-card p-8 rounded-2xl border border-white/10 space-y-8 mt-10">
-        <div class="flex justify-between items-center border-b border-white/10 pb-4">
-            <div>
-                <h2 class="font-heading text-3xl font-bold text-white">Manage Gallery</h2>
-                <p class="text-xs text-neutral-400 uppercase tracking-widest mt-1">Update images directly on the fly</p>
-            </div>
-            <button onclick="handleLogout()" class="text-xs tracking-wider uppercase text-neutral-400 hover:text-rose-400 transition-colors"><i class="fa-solid fa-right-from-bracket mr-2"></i> Log Out</button>
-        </div>
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-dashboard" class="hidden w-full max-w-5xl space-y-6 my-6">
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 glass-card p-6 rounded-xl border border-white/5">
-            <div>
-                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">Slot Position</label>
-                <select id="img-slot" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none">
-                    <option value="0">Slot 1 (Art Form)</option>
-                    <option value="1">Slot 2 (Solar Geometry)</option>
-                    <option value="2">Slot 3 (Dragon Shading)</option>
-                    <option value="3">Slot 4 (Polynesian Forearm)</option>
-                    <option value="4">Slot 5 (Owl & Flora)</option>
-                    <option value="5">Slot 6 (Fine Line Stamp)</option>
-                </select>
-            </div>
-            <div>
-                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">Image Link (URL)</label>
-                <input type="text" id="img-url" placeholder="Paste Direct Image URL (e.g. https://...)" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none">
-            </div>
-            <div class="flex items-end">
-                <button onclick="updateGallery()" class="w-full bg-amber-500 text-neutral-950 font-bold text-sm py-3 rounded-lg uppercase tracking-wider hover:bg-white transition-all">Update Portfolio Slot</button>
-            </div>
-        </div>
-
-        <div id="success-msg" class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs p-4 rounded-lg hidden text-center tracking-wide uppercase">
-            <i class="fa-solid fa-circle-check mr-2"></i> Portfolio slot updated! (Changes take up to 1 minute to compile on Vercel deployment if updated in code).
-        </div>
-
-        <div>
-            <h3 class="text-xs text-neutral-400 uppercase tracking-widest mb-4">Active Showcase Grid</h3>
-            <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <!-- Top Bar -->
+        <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <img src="logo1.png" alt="Logo" class="h-11 w-auto object-contain">
+                <div>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white">Gallery Manager</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span id="sync-badge" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-400 border border-white/10">
+                            <span class="w-2 h-2 rounded-full bg-neutral-500"></span> Checking sync...
+                        </span>
+                    </div>
                 </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                <button onclick="toggleSettings()" class="text-xs tracking-wider uppercase bg-neutral-900 border border-white/10 px-3.5 py-2.5 rounded-lg text-neutral-300 hover:text-amber-500 hover:border-amber-500/40 transition-colors">
+                    <i class="fa-solid fa-gear mr-1.5"></i> GitHub Setup
+                </button>
+                <a href="index.html" target="_blank" class="text-xs tracking-wider uppercase bg-neutral-900 border border-white/10 px-3.5 py-2.5 rounded-lg text-neutral-300 hover:text-white transition-colors">
+                    <i class="fa-solid fa-globe mr-1.5"></i> View Site
+                </a>
+                <button onclick="handleLogout()" class="text-xs tracking-wider uppercase bg-neutral-900 border border-white/10 px-3.5 py-2.5 rounded-lg text-neutral-400 hover:text-rose-400 hover:border-rose-500/30 transition-colors">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Log Out
+                </button>
+            </div>
+        </div>
+
+        <!-- GitHub Sync Setup Panel (collapsible) -->
+        <div id="settings-panel" class="hidden glass-card p-6 rounded-2xl border border-amber-500/30 space-y-5">
+            <div class="flex justify-between items-start gap-4">
+                <div>
+                    <h3 class="font-heading text-xl font-bold text-white"><i class="fa-brands fa-github text-amber-500 mr-2"></i>GitHub Auto-Publish Setup (One-Time)</h3>
+                    <p class="text-xs text-neutral-400 mt-1">Connect your GitHub token once on this device so every photo you upload goes live for all visitors automatically.</p>
+                </div>
+                <button onclick="toggleSettings()" class="text-neutral-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">GitHub Owner</label>
+                    <input type="text" id="gh-owner" value="chetan2007-cyber" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">Repository Name</label>
+                    <input type="text" id="gh-repo" value="seeni-tattooz" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">Branch</label>
+                    <input type="text" id="gh-branch" value="main" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-1">GitHub Personal Access Token (Fine-grained)</label>
+                <input type="password" id="gh-token" placeholder="github_pat_..." class="w-full bg-neutral-900 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            </div>
+
+            <div class="bg-neutral-900/80 border border-white/5 rounded-xl p-4 text-xs text-neutral-400 space-y-1.5">
+                <p class="text-neutral-200 font-semibold uppercase tracking-wider mb-1"><i class="fa-solid fa-circle-info text-amber-500 mr-1.5"></i>How to create this token (developer sets up once):</p>
+                <p>1. Go to GitHub &rarr; <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</p>
+                <p>2. Select repository <strong>chetan2007-cyber/seeni-tattooz</strong> only.</p>
+                <p>3. Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>, then generate &amp; paste the token above.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <button onclick="saveGitHubConfig()" class="bg-amber-500 text-neutral-950 font-bold text-xs px-5 py-3 rounded-lg uppercase tracking-wider hover:bg-white transition-all">
+                    <i class="fa-solid fa-plug-circle-check mr-1.5"></i> Save &amp; Test Connection
+                </button>
+                <button onclick="clearGitHubConfig()" class="bg-neutral-900 border border-white/10 text-neutral-400 hover:text-rose-400 text-xs px-4 py-3 rounded-lg uppercase tracking-wider transition-all">
+                    Disconnect
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Toast -->
+        <div id="status-banner" class="hidden p-4 rounded-xl text-xs uppercase tracking-wider font-semibold text-center border"></div>
+
+        <!-- Add New Photo Section -->
+        <div class="glass-card p-6 rounded-2xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div>
+                    <h3 class="font-heading text-xl font-bold text-white">Add New Photos</h3>
+                    <p class="text-xs text-neutral-400 mt-0.5">Upload directly from your phone/computer or paste an image link</p>
+                </div>
+                <div class="flex items-center gap-2 bg-neutral-900 p-1 rounded-lg border border-white/10 self-start">
+                    <button id="mode-file-btn" onclick="switchAddMode('file')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider bg-amber-500 text-neutral-950 transition-all">Upload File</button>
+                    <button id="mode-url-btn" onclick="switchAddMode('url')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-white transition-all">Image URL</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
+                <div>
+                    <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-2 font-semibold">Target Gallery</label>
+                    <select id="target-gallery" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
+                        <option value="tattoos">Tattoos Gallery</option>
+                        <option value="studio">Studio Gallery</option>
+                    </select>
+                </div>
+
+                <!-- File Upload Input -->
+                <div id="add-mode-file" class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-2 font-semibold">Choose Photo(s)</label>
+                        <label class="flex items-center justify-center gap-3 w-full bg-neutral-900 border border-dashed border-white/20 hover:border-amber-500/60 rounded-lg px-4 py-2.5 cursor-pointer transition-colors">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-500 text-lg"></i>
+                            <span id="file-label" class="text-sm text-neutral-300 truncate">Tap to select photo(s)...</span>
+                            <input type="file" id="photo-file-input" accept="image/*" multiple class="hidden" onchange="handleFileSelect(event)">
+                        </label>
+                    </div>
+                    <div>
+                        <button id="upload-btn" onclick="uploadSelectedFiles()" class="w-full bg-amber-500 text-neutral-950 font-bold text-sm py-3 rounded-lg uppercase tracking-wider hover:bg-white transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-upload mr-1.5"></i> Upload &amp; Publish
+                        </button>
+                    </div>
+                </div>
+
+                <!-- URL Input -->
+                <div id="add-mode-url" class="hidden md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="text-xs text-neutral-400 uppercase tracking-wider block mb-2 font-semibold">Direct Image URL</label>
+                        <input type="url" id="img-url-input" placeholder="https://example.com/photo.jpg" class="w-full bg-neutral-900 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <button onclick="addImageByUrl()" class="w-full bg-amber-500 text-neutral-950 font-bold text-sm py-3 rounded-lg uppercase tracking-wider hover:bg-white transition-all">
+                            <i class="fa-solid fa-plus mr-1.5"></i> Add &amp; Publish
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-neutral-400">
+                <input type="checkbox" id="optimize-images" checked class="accent-amber-500 rounded">
+                <label for="optimize-images">Auto-optimize large phone photos (resizes max width/height to 1600px JPEG for fast website loading)</label>
+            </div>
+        </div>
+
+        <!-- Existing Gallery Grid -->
+        <div class="glass-card p-6 rounded-2xl space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div class="flex items-center gap-2">
+                    <button id="tab-tattoos" onclick="switchViewTab('tattoos')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-500 text-neutral-950 transition-all">
+                        Tattoos Gallery (<span id="count-tattoos">0</span>)
+                    </button>
+                    <button id="tab-studio" onclick="switchViewTab('studio')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-neutral-900 text-neutral-400 border border-white/10 hover:text-white transition-all">
+                        Studio Gallery (<span id="count-studio">0</span>)
+                    </button>
+                </div>
+                <button onclick="loadGalleryData()" class="text-xs text-neutral-400 hover:text-amber-500 uppercase tracking-wider self-start sm:self-auto">
+                    <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                </button>
+            </div>
+
+            <div id="gallery-items-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 min-h-[160px]">
+                <!-- Populated dynamically -->
+            </div>
         </div>
     </div>
 
     <script>
-        // Default PIN is set to 1234
-        const ADMIN_PIN = "1234";
+        // ============================================================
+        // ADMIN CREDENTIALS
+        // Default: username = "admin", password = "seeni2026"
+        // To change password: open browser console and run:
+        //   crypto.subtle.digest('SHA-256', new TextEncoder().encode('YOUR_NEW_PASSWORD')).then(b => console.log(Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')))
+        // Then replace ADMIN_PASSWORD_HASH below.
+        // ============================================================
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD_HASH = "9123d0c66fdbc9161d1182399000a09aa265ba9a0ee1e46c9ebbdb95c59fd1dd";
 
-        // Store active URLs mapping to your image slots 1 to 6
-        let gallerySlots = [
-            "port1.jpeg",
-            "port2.jpeg",
-            "port3.jpeg",
-            "port4.jpeg",
-            "port5.jpeg",
-            "port6.jpeg"
-        ];
+        const DEFAULT_GALLERY_DATA = {
+            tattoos: ["port1.jpeg", "port2.jpeg", "port3.jpeg", "port4.jpeg", "port6.jpeg", "port7.jpeg", "port100.JPG", "port101.JPG", "port102.JPG"],
+            studio: ["port11.jpeg", "port12.jpeg", "port1000.jpeg", "port1001.jpeg", "port1002.jpeg", "port1003.jpeg"]
+        };
 
-        function handleLogin() {
-            const pin = document.getElementById('pin-input').value;
-            if (pin === ADMIN_PIN) {
-                document.getElementById('login-box').classList.add('hidden');
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-                renderSlots();
+        let galleryData = structuredClone(DEFAULT_GALLERY_DATA);
+        let currentViewTab = 'tattoos';
+        let selectedFiles = [];
+        let isBusy = false;
+
+        async function sha256(text) {
+            const data = new TextEncoder().encode(text);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password-input');
+            const eye = document.getElementById('pwd-eye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                eye.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username-input').value.trim();
+            const password = document.getElementById('password-input').value;
+            const hash = await sha256(password);
+
+            if (username.toLowerCase() === ADMIN_USERNAME && hash === ADMIN_PASSWORD_HASH) {
+                sessionStorage.setItem('seeni_admin_auth', '1');
+                document.getElementById('login-error').classList.add('hidden');
+                showDashboard();
             } else {
                 document.getElementById('login-error').classList.remove('hidden');
             }
         }
 
         function handleLogout() {
-            document.getElementById('login-box').classList.remove('hidden');
+            sessionStorage.removeItem('seeni_admin_auth');
             document.getElementById('admin-dashboard').classList.add('hidden');
-            document.getElementById('pin-input').value = "";
+            document.getElementById('login-box').classList.remove('hidden');
+            document.getElementById('password-input').value = '';
         }
 
-        function renderSlots() {
-            const grid = document.getElementById('slots-grid');
-            grid.innerHTML = '';
-            gallerySlots.forEach((slot, index) => {
-                grid.innerHTML += `
-                    <div class="glass-card p-4 rounded-xl border border-white/5 text-center space-y-2">
-                        <div class="w-full aspect-square bg-neutral-900 rounded-lg overflow-hidden border border-white/10 flex items-center justify-center text-xs text-neutral-500">
-                            ${slot.startsWith('http') ? `<img src="${slot}" class="w-full h-full object-cover">` : `Local Asset: ${slot}`}
-                        </div>
-                        <span class="text-xs text-neutral-400 block truncate">Slot ${index + 1}</span>
+        function showDashboard() {
+            document.getElementById('login-box').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            loadSettingsUI();
+            loadGalleryData();
+        }
+
+        // ---- GitHub Config ----
+        function getGitHubConfig() {
+            const saved = localStorage.getItem('seeni_gh_config');
+            if (!saved) return { owner: 'chetan2007-cyber', repo: 'seeni-tattooz', branch: 'main', token: '' };
+            return JSON.parse(saved);
+        }
+
+        function loadSettingsUI() {
+            const cfg = getGitHubConfig();
+            document.getElementById('gh-owner').value = cfg.owner || 'chetan2007-cyber';
+            document.getElementById('gh-repo').value = cfg.repo || 'seeni-tattooz';
+            document.getElementById('gh-branch').value = cfg.branch || 'main';
+            document.getElementById('gh-token').value = cfg.token || '';
+            updateSyncBadge(Boolean(cfg.token));
+        }
+
+        function updateSyncBadge(connected, label) {
+            const badge = document.getElementById('sync-badge');
+            if (connected) {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${label || 'GitHub Sync Connected'}`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${label || 'Setup Required (Click GitHub Setup)'}`;
+            }
+        }
+
+        function toggleSettings() {
+            document.getElementById('settings-panel').classList.toggle('hidden');
+        }
+
+        async function saveGitHubConfig() {
+            const cfg = {
+                owner: document.getElementById('gh-owner').value.trim(),
+                repo: document.getElementById('gh-repo').value.trim(),
+                branch: document.getElementById('gh-branch').value.trim() || 'main',
+                token: document.getElementById('gh-token').value.trim()
+            };
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                showStatus('Please enter Owner, Repository, and Token.', 'error');
+                return;
+            }
+
+            showStatus('Testing GitHub connection...', 'info');
+            try {
+                const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`, {
+                    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+                });
+                if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+                const repoInfo = await res.json();
+                if (!repoInfo.permissions || !repoInfo.permissions.push) {
+                    throw new Error('Token does not have write/push permission to this repository.');
+                }
+                localStorage.setItem('seeni_gh_config', JSON.stringify(cfg));
+                updateSyncBadge(true);
+                document.getElementById('settings-panel').classList.add('hidden');
+                showStatus('Connected to GitHub! You can now upload and publish photos.', 'success');
+                await loadGalleryData();
+            } catch (err) {
+                updateSyncBadge(false, 'Connection Failed');
+                showStatus(`GitHub connection failed: ${err.message}`, 'error');
+            }
+        }
+
+        function clearGitHubConfig() {
+            localStorage.removeItem('seeni_gh_config');
+            document.getElementById('gh-token').value = '';
+            updateSyncBadge(false);
+            showStatus('GitHub token removed from this browser.', 'info');
+        }
+
+        // ---- Status Banner ----
+        function showStatus(msg, type = 'info') {
+            const el = document.getElementById('status-banner');
+            el.classList.remove('hidden');
+            const styles = {
+                success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+                error: 'bg-rose-500/10 border-rose-500/30 text-rose-400',
+                info: 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            };
+            el.className = `p-4 rounded-xl text-xs uppercase tracking-wider font-semibold text-center border ${styles[type] || styles.info}`;
+            el.textContent = msg;
+        }
+
+        // ---- Load & Render Gallery ----
+        async function loadGalleryData() {
+            const cfg = getGitHubConfig();
+            try {
+                if (cfg.token) {
+                    const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/gallery-data.json?ref=${cfg.branch}&t=${Date.now()}`, {
+                        headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (res.ok) {
+                        const file = await res.json();
+                        const decoded = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ''))));
+                        galleryData = JSON.parse(decoded);
+                        renderGrid();
+                        return;
+                    }
+                }
+                const localRes = await fetch(`gallery-data.json?v=${Date.now()}`);
+                if (localRes.ok) {
+                    galleryData = await localRes.json();
+                }
+            } catch (err) {
+                console.warn('Using fallback gallery data:', err);
+            }
+            renderGrid();
+        }
+
+        function switchViewTab(tab) {
+            currentViewTab = tab;
+            document.getElementById('target-gallery').value = tab;
+            const activeClass = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-500 text-neutral-950 transition-all';
+            const inactiveClass = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-neutral-900 text-neutral-400 border border-white/10 hover:text-white transition-all';
+            document.getElementById('tab-tattoos').className = tab === 'tattoos' ? activeClass : inactiveClass;
+            document.getElementById('tab-studio').className = tab === 'studio' ? activeClass : inactiveClass;
+            renderGrid();
+        }
+
+        function switchAddMode(mode) {
+            const activeBtn = 'px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider bg-amber-500 text-neutral-950 transition-all';
+            const inactiveBtn = 'px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-white transition-all';
+            document.getElementById('mode-file-btn').className = mode === 'file' ? activeBtn : inactiveBtn;
+            document.getElementById('mode-url-btn').className = mode === 'url' ? activeBtn : inactiveBtn;
+            document.getElementById('add-mode-file').classList.toggle('hidden', mode !== 'file');
+            document.getElementById('add-mode-url').classList.toggle('hidden', mode !== 'url');
+        }
+
+        function renderGrid() {
+            const tattoos = galleryData.tattoos || [];
+            const studio = galleryData.studio || [];
+            document.getElementById('count-tattoos').textContent = tattoos.length;
+            document.getElementById('count-studio').textContent = studio.length;
+
+            const items = galleryData[currentViewTab] || [];
+            const grid = document.getElementById('gallery-items-grid');
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full flex items-center justify-center text-xs text-neutral-500 uppercase tracking-wider py-12">No photos in this gallery yet</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map((url, idx) => `
+                <div class="glass-card p-3 rounded-xl border border-white/10 space-y-2.5 group relative overflow-hidden">
+                    <div class="w-full aspect-[4/5] bg-neutral-900 rounded-lg overflow-hidden border border-white/5 flex items-center justify-center">
+                        <img src="${url}" alt="Gallery item" loading="lazy" class="w-full h-full object-cover">
                     </div>
-                `;
+                    <div class="flex items-center justify-between gap-1 pt-1">
+                        <div class="flex items-center gap-1">
+                            <button onclick="movePhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Earlier"
+                                class="w-7 h-7 rounded bg-neutral-900 border border-white/10 text-neutral-300 hover:text-amber-500 disabled:opacity-30 text-xs flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <button onclick="movePhoto(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Move Later"
+                                class="w-7 h-7 rounded bg-neutral-900 border border-white/10 text-neutral-300 hover:text-amber-500 disabled:opacity-30 text-xs flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <button onclick="removePhoto(${idx})" title="Remove Photo"
+                            class="px-2.5 h-7 rounded bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 text-xs flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ---- GitHub API Helpers ----
+        async function githubPutFile(path, base64Content, commitMessage) {
+            const cfg = getGitHubConfig();
+            if (!cfg.token) {
+                throw new Error('GitHub is not connected yet. Click "GitHub Setup" above first.');
+            }
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+
+            // Check if file already exists to get its SHA
+            let sha = undefined;
+            const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}&t=${Date.now()}`, {
+                headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+            });
+            if (getRes.ok) {
+                const existing = await getRes.json();
+                sha = existing.sha;
+            }
+
+            const body = {
+                message: commitMessage,
+                content: base64Content,
+                branch: cfg.branch
+            };
+            if (sha) body.sha = sha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${cfg.token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(errData.message || `GitHub API error (${putRes.status})`);
+            }
+            return putRes.json();
+        }
+
+        async function publishGalleryJson(commitMessage) {
+            const jsonStr = JSON.stringify(galleryData, null, 2) + '\n';
+            const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+            await githubPutFile('gallery-data.json', base64, commitMessage);
+        }
+
+        // ---- Image Optimization & File Upload ----
+        function handleFileSelect(e) {
+            selectedFiles = Array.from(e.target.files || []);
+            const label = document.getElementById('file-label');
+            if (selectedFiles.length === 0) {
+                label.textContent = 'Tap to select photo(s)...';
+            } else if (selectedFiles.length === 1) {
+                label.textContent = selectedFiles[0].name;
+            } else {
+                label.textContent = `${selectedFiles.length} photos selected`;
+            }
+        }
+
+        function fileToBase64(file, optimize) {
+            return new Promise((resolve, reject) => {
+                if (!optimize) {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve({
+                        base64: reader.result.split(',')[1],
+                        ext: (file.name.split('.').pop() || 'jpeg').toLowerCase()
+                    });
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                    return;
+                }
+
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    const maxDim = 1600;
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+                    resolve({ base64: dataUrl.split(',')[1], ext: 'jpeg' });
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(new Error(`Could not read image: ${file.name}`));
+                };
+                img.src = objectUrl;
             });
         }
 
-        function updateGallery() {
-            const slotIndex = parseInt(document.getElementById('img-slot').value);
-            const newUrl = document.getElementById('img-url').value;
+        async function uploadSelectedFiles() {
+            if (isBusy) return;
+            if (selectedFiles.length === 0) {
+                showStatus('Please choose at least one photo to upload.', 'error');
+                return;
+            }
+            const cfg = getGitHubConfig();
+            if (!cfg.token) {
+                document.getElementById('settings-panel').classList.remove('hidden');
+                showStatus('Please connect your GitHub token in GitHub Setup first.', 'error');
+                return;
+            }
 
-            if (!newUrl) return alert('Please paste an image URL first.');
+            isBusy = true;
+            const btn = document.getElementById('upload-btn');
+            btn.disabled = true;
+            const category = document.getElementById('target-gallery').value;
+            const optimize = document.getElementById('optimize-images').checked;
 
-            // Update runtime array mapping
-            gallerySlots[slotIndex] = newUrl;
-            
-            // Re-render visual list and display success banner
-            renderSlots();
-            document.getElementById('success-msg').classList.remove('hidden');
-            setTimeout(() => { document.getElementById('success-msg').classList.add('hidden'); }, 4000);
+            try {
+                const uploadedPaths = [];
+                for (let i = 0; i < selectedFiles.length; i++) {
+                    const file = selectedFiles[i];
+                    showStatus(`Uploading photo ${i + 1} of ${selectedFiles.length}...`, 'info');
+                    const { base64, ext } = await fileToBase64(file, optimize);
+                    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '');
+                    const repoPath = `uploads/${category}/${Date.now()}-${cleanName}.${ext}`;
+                    await githubPutFile(repoPath, base64, `Add ${category} photo: ${cleanName}.${ext}`);
+                    uploadedPaths.push(repoPath);
+                }
 
-            // NOTE: For live dynamic updates, you can store this in LocalStorage or a Database. 
-            // In a purely static site, this acts as an interface to grab the links for updating `index.html`.
-            console.log("Updated Gallery Array State: ", gallerySlots);
+                showStatus('Updating live gallery list...', 'info');
+                galleryData[category] = [...uploadedPaths, ...(galleryData[category] || [])];
+                await publishGalleryJson(`Update ${category} gallery (${uploadedPaths.length} new photo(s))`);
+
+                selectedFiles = [];
+                document.getElementById('photo-file-input').value = '';
+                document.getElementById('file-label').textContent = 'Tap to select photo(s)...';
+                switchViewTab(category);
+                showStatus(`Published ${uploadedPaths.length} photo(s)! Live website updates in ~30-60 seconds.`, 'success');
+            } catch (err) {
+                showStatus(`Upload failed: ${err.message}`, 'error');
+            } finally {
+                isBusy = false;
+                btn.disabled = false;
+            }
+        }
+
+        async function addImageByUrl() {
+            if (isBusy) return;
+            const url = document.getElementById('img-url-input').value.trim();
+            const category = document.getElementById('target-gallery').value;
+            if (!url) {
+                showStatus('Please paste an image URL first.', 'error');
+                return;
+            }
+
+            isBusy = true;
+            try {
+                showStatus('Publishing image URL to live gallery...', 'info');
+                galleryData[category] = [url, ...(galleryData[category] || [])];
+                await publishGalleryJson(`Add image URL to ${category} gallery`);
+                document.getElementById('img-url-input').value = '';
+                switchViewTab(category);
+                showStatus('Image URL published! Live website updates in ~30-60 seconds.', 'success');
+            } catch (err) {
+                galleryData[category].shift();
+                showStatus(`Failed to publish: ${err.message}`, 'error');
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        async function removePhoto(index) {
+            if (isBusy) return;
+            if (!confirm('Remove this photo from the live gallery?')) return;
+
+            const backup = [...galleryData[currentViewTab]];
+            isBusy = true;
+            try {
+                showStatus('Removing photo from live gallery...', 'info');
+                galleryData[currentViewTab].splice(index, 1);
+                renderGrid();
+                await publishGalleryJson(`Remove photo from ${currentViewTab} gallery`);
+                showStatus('Photo removed! Live website updates in ~30-60 seconds.', 'success');
+            } catch (err) {
+                galleryData[currentViewTab] = backup;
+                renderGrid();
+                showStatus(`Failed to remove photo: ${err.message}`, 'error');
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        async function movePhoto(index, direction) {
+            if (isBusy) return;
+            const list = galleryData[currentViewTab];
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= list.length) return;
+
+            const backup = [...list];
+            [list[index], list[targetIndex]] = [list[targetIndex], list[index]];
+            renderGrid();
+
+            isBusy = true;
+            try {
+                showStatus('Saving new photo order...', 'info');
+                await publishGalleryJson(`Reorder ${currentViewTab} gallery`);
+                showStatus('Order saved! Live website updates in ~30-60 seconds.', 'success');
+            } catch (err) {
+                galleryData[currentViewTab] = backup;
+                renderGrid();
+                showStatus(`Failed to save order: ${err.message}`, 'error');
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        // Auto-login if session is active
+        if (sessionStorage.getItem('seeni_admin_auth') === '1') {
+            showDashboard();
         }
     </script>
 </body>
